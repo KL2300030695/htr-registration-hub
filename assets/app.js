@@ -20,6 +20,7 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,ch => ({"&":"
 const show = v => v == null || String(v).trim()==="" ? "Not specified" : String(v).trim();
 const safeString = v => typeof v==="string" || typeof v==="number" ? String(v) : "";
 const maskId = value => String(value).slice(0,3) + "•••" + String(value).slice(-4);
+let erpReview=null;
 let records=null, student=null, studentId="", demoMode=false, filter="all", ticks=new Set(), toastTimeout;
 function notify(msg,error=false){
  const box=el("message");box.className="message"+(error?" error":"");box.textContent=msg;
@@ -61,11 +62,77 @@ function sectionDisplay(value){
 function projectSections(){
  return '<div class="capstone-sections"><div><strong>Skill Section</strong>'+sectionTokens(show(student.skill))+'</div><div><strong>Practical Section</strong>'+sectionTokens(show(student.practical))+'</div></div><div class="capstone-extra"><strong>Practical Faculty</strong><span>'+escapeHTML(practicalLabel(student.practical).replace(/^S\d+\s*—\s*/,''))+'</span><strong>Project Batch</strong><span>'+escapeHTML(show(student.batch))+'</span></div>';
 }
+
+const ERP_COURSE_RE=/\b(?:\d{2}[A-Z]{2,5}\d{4}[A-Z0-9]*|OE[A-Z]{2}\d{4}|[A-Z]{3,7}[A-Z0-9]*\d[A-Z0-9]*)\b/g;
+function parseERPText(raw,expectedId){
+ const text=String(raw||"");
+ if(text.length<120||text.length>250000)throw Error("Paste the complete My CGPA summary and results table (up to 250,000 characters).");
+ if(!/SEM END EXAM RESULT/i.test(text))throw Error("This does not look like the My CGPA results page. Include the heading and course table.");
+ const awaiting=new Set(),passed=new Set(),other=new Set();
+ const awaitingLine=text.match(/Result\s+Not\s+Yet\s+Declared\s*:\s*([^\r\n]*)/i);
+ if(awaitingLine){for(const x of awaitingLine[1].toUpperCase().match(ERP_COURSE_RE)||[])awaiting.add(x);}
+ let rowCount=0,matchedIdCount=0,otherStudent=false;
+ for(const line of text.split(/\r?\n/)){
+  const m=line.match(/^\s*\d{1,4}\s+(\d{10})\s+(.+)$/);
+  if(!m)continue;
+  if(m[1]!==expectedId){otherStudent=true;continue;}
+  matchedIdCount++;
+  const body=m[2].toUpperCase();
+  for(const candidate of body.matchAll(ERP_COURSE_RE)){
+   const code=candidate[0],tail=body.slice(candidate.index+code.length);
+   const grade=tail.match(/\s+(O|A\+|A|B\+|B|C\+|C|D|F|P|AB)\s+\d{1,2}\s+\d+\s+([A-Z])\s+20\d{2}-20\d{2}\b/);
+   if(!grade)continue;
+   rowCount++;
+   if(grade[2]==="P"&&!["F","AB"].includes(grade[1]))passed.add(code);
+   else other.add(code);
+   break;
+  }
+ }
+ if(otherStudent)throw Error("These results contain a different student ID. Clear the box and paste only your own ERP record.");
+ if(matchedIdCount===0||rowCount===0)throw Error("Could not read graded course rows. Copy the entire My CGPA results table, including Grade, Credits and Promotion columns.");
+ return {awaiting,passed,other,rowCount,expectedId};
+}
+function courseReviewStatus(c){
+ if(!erpReview)return null;
+ const codes=[];
+ if(c.code)codes.push(c.code.toUpperCase());
+ if(c.bucket==="C7"||(c.bucket==="C8"&&!c.code)){
+  for(const match of c.sections.matchAll(/\(([A-Z0-9]{7,15})\)/g))codes.push(match[1].toUpperCase());
+ }
+ if(codes.some(code=>erpReview.passed.has(code)&&erpReview.awaiting.has(code)))return "conflict";
+ if(codes.some(code=>erpReview.passed.has(code)))return "passed";
+ if(codes.some(code=>erpReview.awaiting.has(code)))return "awaiting";
+ if(codes.some(code=>erpReview.other.has(code)))return "review";
+ return "unverified";
+}
+function printERPResults(){
+ if(!erpReview||!student)return;
+ const courses=courseEntries();
+ const counts={passed:0,awaiting:0,unverified:0,review:0,conflict:0};
+ let potential=0,known=0;
+ for(const c of courses){
+  const st=courseReviewStatus(c);
+  counts[st]=(counts[st]||0)+1;
+  if(st==="unverified"||st==="review"||st==="conflict"){
+   if(c.credit!==null&&Number.isFinite(c.credit))potential+=c.credit;
+   else known++;
+  }
+ }
+ const unknown=known?" + unconfirmed elective credits":"";
+ const extra=Array.from(erpReview.awaiting).filter(code=>/^OE/.test(code)&&!courses.some(c=>c.code===code||c.sections.includes("("+code+")")));
+ el("erp-results").innerHTML='<div class="erp-summary"><div><strong>'+counts.passed+'</strong><small>Passed in ERP</small></div><div><strong>'+counts.awaiting+'</strong><small>Results awaiting</small></div><div><strong>'+counts.unverified+'</strong><small>Not confirmed</small></div><div><strong>'+potential+escapeHTML(unknown)+'</strong><small>Credits needing review</small></div></div>'+
+  '<p class="erp-result-note">Compared '+erpReview.rowCount+' declared-result rows with '+courses.length+' displayed candidate courses. Courses not found in this beta results table are <strong>not automatically pending</strong>. Awaiting results must not be treated as failed or unregistered. Results remain local to this browser tab.</p>'+
+  (extra.length?'<div class="warning">Additional result-awaiting elective codes: '+escapeHTML(extra.join(", "))+'. Check whether any satisfy your C7 requirement with the faculty counsellor.</div>':'');
+}
+
 function makeCourse(c){
  const credit=c.credit===null||!Number.isFinite(c.credit)?"Verify credit":c.credit+" cr";
+ const erpStatus=courseReviewStatus(c);
+ const statusLabels={passed:"Passed in ERP",awaiting:"Result awaiting",unverified:"Not confirmed",review:"Check grade",conflict:"ERP data conflict"};
+ const statusBadge=erpStatus?'<span class="erp-pill erp-'+erpStatus+'">'+statusLabels[erpStatus]+'</span>':'';
  const projectNote=c.project?(c.code==="23IE4058A"?"Student-wise project roster: skill, practical and batch allocations. Confirm with ERP.":"Student-wise project roster lists 23IE4057A; the general guide lists 23IE4058A. Confirm the course code on ERP with your counsellor."):"Candidate section option only — not a confirmed enrollment. Choose only one OE3 if applicable.";
- return '<article class="course"><div class="course-main"><span class="bucket '+(c.project?'project':'')+'">'+escapeHTML(c.bucket)+'</span><div class="course-info"><h4>'+escapeHTML(c.name)+'</h4><p>'+escapeHTML(c.code||"Code not specified")+'</p></div><span class="credits">'+escapeHTML(credit)+'</span></div>'+
- '<div class="course-section">'+(c.project?projectSections():'<strong>Possible section options:</strong>'+sectionDisplay(c.sections))+'</div>'+
+ return '<article class="course '+(erpStatus?'course-erp-'+erpStatus:'')+'"><div class="course-main"><span class="bucket '+(c.project?'project':'')+'">'+escapeHTML(c.bucket)+'</span><div class="course-info"><h4>'+escapeHTML(c.name)+'</h4><p>'+escapeHTML(c.code||"Code not specified")+'</p></div><span class="credits">'+escapeHTML(credit)+'</span></div>'+
+ statusBadge+'<div class="course-section">'+(c.project?projectSections():'<strong>Possible section options:</strong>'+sectionDisplay(c.sections))+'</div>'+
  '<p class="course-note">'+escapeHTML(projectNote)+'</p></article>';
 }
 const taskList=[
@@ -107,7 +174,8 @@ function render(){
  el("dashboard").hidden=false;
 }
 function openRecord(row,id,demo){
- student=row;studentId=id;demoMode=demo;filter="all";ticks.clear();
+ student=row;studentId=id;demoMode=demo;filter="all";ticks.clear();erpReview=null;
+ if(el("erp-text"))el("erp-text").value="";if(el("erp-results"))el("erp-results").innerHTML="";
  document.querySelectorAll("[data-filter]").forEach(button=>{
   const active=button.dataset.filter==="all";button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
  });
@@ -169,6 +237,18 @@ el("copy-btn").addEventListener("click",async()=>{
   else{const ta=document.createElement("textarea");ta.value=textPlan();document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("Copy unavailable");}
   toast("Plan copied to clipboard");
  }catch{toast("Copy not available. Try Print / PDF.");}
+});
+
+el("erp-analyze").addEventListener("click",()=>{
+ if(!student||demoMode){el("erp-results").textContent="Look up your own registration number first.";return;}
+ try{
+  const parsed=parseERPText(el("erp-text").value,studentId);
+  erpReview=parsed;render();printERPResults();
+ }catch(e){erpReview=null;render();el("erp-results").textContent=String(e.message||e);}
+});
+el("erp-clear").addEventListener("click",()=>{
+ erpReview=null;el("erp-text").value="";el("erp-results").innerHTML="";
+ if(student)render();toast("ERP data cleared from this tab");
 });
 el("print-btn").addEventListener("click",()=>{if(student)window.print();});
 })();
