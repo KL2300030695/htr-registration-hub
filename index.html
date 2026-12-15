@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#fff9fa">
 <meta name="description" content="HTR Y23 registration course and section lookup — one student ID, one clear plan.">
 <title>HTR Registration Hub — Course & Section Lookup</title>
-<link rel="stylesheet" href="assets/styles.css?v=25">
-<script src="assets/app.js?v=25" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=26">
+<script src="assets/app.js?v=26" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -29,12 +29,22 @@
   <div class="project-values"><div><span>Skill section</span><strong id="skill-section">—</strong></div><div><span>Practical section</span><strong id="practical-section">—</strong></div><div><span>Project batch</span><strong id="project-batch">—</strong></div></div>
   <div class="project-bottom"><div><span>Practical faculty</span><strong id="faculty-display">—</strong></div><div><span>Project course code</span><strong id="project-code">—</strong></div></div>
  </section>
+ <div class="course-columns" aria-label="Course information and other requirements">
  <section class="courses-panel" aria-labelledby="courses-title">
-  <div class="section-heading"><div><span class="eyebrow">COURSE LOOKUP</span><h3 id="courses-title">Course and section options</h3><p>Section ranges come from the R23 option forms. Some guide references differ, so confirm final availability in the official faculty list. Skip subjects already completed or awaiting results.</p></div><span id="course-number" class="count-pill"></span></div>
+  <div class="section-heading"><div><span class="eyebrow">COURSE LOOKUP</span><h3 id="courses-title">Your HTR course and section options</h3><p>Courses listed in your HTR plan, with section options. Skip courses you have already completed or whose results are awaiting declaration.</p></div><span id="course-number" class="count-pill"></span></div>
   <div id="course-list" class="course-list"></div>
   <div class="course-summary"><span>Listed course credits, including Capstone</span><strong id="credit-total">—</strong></div>
   <p class="credit-footnote">This is the total shown in your candidate registration plan, <strong>not</strong> a verified remaining-credit total. Elective choices are counted once.</p>
  </section>
+ <aside class="other-checks-panel" aria-labelledby="other-checks-title">
+   <span class="eyebrow">ADDITIONAL COURSE CHECKS</span>
+   <h3 id="other-checks-title">Other courses to verify</h3>
+   <p>These R23 requirements are <strong>not listed in your current HTR course plan</strong>. They are <strong>not automatically pending</strong>. Check only if they are still incomplete.</p>
+   <div id="additional-course-list" class="additional-course-list"></div>
+   <p class="extra-privacy-note">Passed or result-awaiting courses should not be registered again solely because they appear here.</p>
+   <a class="extra-erp-link" href="https://newerp.kluniversity.in/index.php?r=studentinfo%2Fstudentendexamresult%2Fsearchgetmycgpa" target="_blank" rel="noopener noreferrer">Check My CGPA on KL ERP ↗</a>
+ </aside>
+ </div>
  <section class="finish-panel"><div><span class="eyebrow">NEXT STEP</span><h3>Ready to register?</h3><p>Check completed or awaiting-result subjects in KL ERP. Register only applicable pending courses using the confirmed section list.</p></div><div class="finish-actions"><a class="main-link" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer">Open KL ERP <span aria-hidden="true">↗</span></a><a class="outline-link" href="https://officeofregistrations-klef.vercel.app/option-selection" target="_blank" rel="noopener noreferrer">Official sections & faculty <span aria-hidden="true">↗</span></a></div></section>
  <details class="review-box"><summary>Important course or section notes <span id="note-count" class="note-count"></span></summary><div id="notes-list"></div></details>
 </section>
