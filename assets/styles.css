@@ -67,3 +67,57 @@ body{background:#f6f8fb}.top-note{padding:6px;font-size:10px}.nav{height:58px}.n
 .erp-result-note{margin-top:12px}
 @media(max-width:760px){.erp-review>summary{align-items:flex-start;flex-direction:column;padding:15px}.erp-review>summary::after{display:none}.erp-review-body{padding:14px}.erp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.erp-actions button{flex:1}.erp-summary strong{font-size:22px}}
 @media print{.erp-review-body textarea,.erp-actions{display:none}.erp-review>summary{padding:8px}}
+
+/* V17 registration workspace */
+.reg-workspace,.mandatory-audit{background:#fff;border:1px solid #d9e6ed;border-radius:14px;margin:18px 0;padding:20px}
+.workspace-head h3{font-size:clamp(18px,2.2vw,24px);color:#173d53;margin:8px 0}
+.workspace-head p,.reg-explainer{font-size:13px;color:#61798c;line-height:1.6}
+.workflow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:19px 0}
+.workflow-steps>div{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#456176}
+.workflow-steps b{flex-shrink:0;display:grid;place-items:center;width:28px;height:28px;background:#e1f1f3;color:#136c77;border-radius:50%}
+.reg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.reg-stats>div{background:#f0f7f9;border:1px solid #e1ecf0;border-radius:9px;padding:13px}
+.reg-stats strong{display:block;font-size:26px;color:#0b6670;line-height:1.2}
+.reg-stats span{display:block;margin-top:5px;font-size:11px;color:#567083;line-height:1.4}
+.reg-explainer{margin:12px 0 0;background:#fff8ea;border-radius:8px;color:#816735;padding:11px}
+.reg-filters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 17px}
+.reg-filters button{border:1px solid #d6e3ea;background:#f0f5f7;color:#456171;border-radius:8px;padding:10px 11px;font-size:12px;min-height:41px;font-weight:750;cursor:pointer}
+.reg-filters button.active{background:#0a6671;border-color:#0a6671;color:white}
+.reg-course{border:1px solid #dce6ee;border-radius:12px;background:#fff;padding:15px;margin:0 0 12px}
+.reg-course-head{display:flex;align-items:flex-start;gap:9px}
+.reg-bucket{background:#e4f0f4;color:#146e7b;padding:8px;border-radius:8px;font-weight:850;font-size:13px}
+.reg-title{flex:1;min-width:0}.reg-title h4{font-size:15px;margin:0;color:#24415a;line-height:1.4}.reg-title small{display:block;margin-top:5px;color:#8191a0}
+.reg-credit{background:#f3f6f7;padding:7px;border-radius:7px;white-space:nowrap;font-size:11px;color:#53697c}
+.reg-status{display:inline-block;font-weight:800;font-size:11px;padding:6px 10px;border-radius:20px;margin:11px 0;background:#edf2f4;color:#506476}
+.reg-status.reg-need{background:#d6f2ef;color:#096e66}.reg-status.reg-passed{background:#e1f2e5;color:#227345}
+.reg-status.reg-awaiting{background:#fff0d0;color:#87611a}.reg-status.reg-phase,.reg-status.reg-backlog{background:#ffe7e4;color:#9c403d}
+.reg-status-select,.reg-choosers label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:800;color:#50687c}
+.reg-status-select select,.reg-choosers select{min-height:44px;width:100%;font:inherit;font-size:13px;color:#23405b;background:white;border:1px solid #b9cbd8;border-radius:8px;padding:9px}
+.reg-choosers{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:11px}
+.reg-project{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
+.reg-project>div{background:#edf6f8;border:1px solid #d6e8ec;border-radius:8px;padding:10px}
+.reg-project small{display:block;color:#637d8c;font-size:10px}.reg-project strong{display:block;color:#0c6971;font-size:26px;margin-top:4px}
+.reg-confirm{display:grid;gap:8px;border-top:1px solid #e0e8ee;margin-top:12px;padding-top:12px}
+.reg-confirm label{display:flex;gap:9px;align-items:center;font-size:12px;color:#496578;line-height:1.5}
+.reg-confirm input{width:17px;height:17px;accent-color:#0c7280}
+.reg-note{font-size:11px;color:#7c8b99;line-height:1.55;margin:13px 0 0}
+.plan-summary{margin-bottom:18px}.plan-summary .card-title strong{font-size:11px;color:#60778b}
+.reg-picked{display:flex;align-items:start;gap:9px;padding:11px 0;border-bottom:1px solid #e5ecf1}
+.reg-picked>span{background:#e6f2f4;border-radius:7px;color:#136b75;padding:7px;font-weight:850}
+.reg-picked>div{flex:1;min-width:0}.reg-picked strong{display:block;font-size:13px;color:#2d4860}.reg-picked small{display:block;margin-top:5px;color:#778a9b;font-size:11px}
+.reg-picked em{font-size:10px;font-style:normal;color:#547485;max-width:90px}
+.reg-final-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.reg-final-actions .button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.plan-empty{padding:13px 0;color:#7a8b97;font-size:13px}
+.mandatory-audit summary{font-weight:850;cursor:pointer;color:#38536a}
+.reg-mandatory-row{border-bottom:1px solid #e5ebf0;padding:9px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reg-mandatory-row strong{font-size:12px;color:#405a6f}.reg-mandatory-row small{display:block;color:#7e8fa0;font-size:11px}
+.reg-mandatory-row span{font-size:11px;color:#607689}
+@media(max-width:800px){.workflow-steps,.reg-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.reg-workspace{padding:14px}.reg-stats>div{padding:10px}.reg-stats strong{font-size:23px}.reg-course{padding:11px}.reg-title h4{font-size:14px}.reg-project>div{padding:8px}.reg-project strong{font-size:21px}.reg-filters button{flex:1}.workflow-steps{gap:7px}.reg-picked{flex-wrap:wrap}}
+@media print{.reg-workspace,.reg-filters,.reg-status-select,.reg-choosers,.reg-confirm,.reg-final-actions,.erp-review,.mandatory-audit{display:none!important}.reg-course{break-inside:avoid}}
+
+.reg-backlogs{margin-top:13px;border:1px solid #e9cccb;background:#fff3f1;border-radius:9px;padding:13px}
+.reg-backlogs:empty{display:none}.reg-backlog-title{font-size:13px;font-weight:900;color:#a23f3d}
+.reg-backlogs p{font-size:12px;color:#87514f;line-height:1.6;margin:6px 0 8px}
+.reg-backlog-codes{display:flex;flex-wrap:wrap;gap:7px}.reg-backlog-codes span{font-size:12px;font-weight:800;color:#9a413e;background:#fff;border:1px solid #e8c4c3;border-radius:6px;padding:6px 8px}
