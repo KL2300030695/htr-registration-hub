@@ -39,6 +39,30 @@ function notesOf(r){
  for(const n of notes){let title=String(n[0]||""),description=String(n[1]||"");let key=title+"|"+description;if(!seen.has(key)){seen.add(key);result.push([title,description])}}
  return result.slice(0,12);
 }
+
+const additionalRequirements=[
+ {code:"23UC0026",name:"Human Values",bucket:"C4",credit:2,note:"If incomplete"},
+ {code:"23UC0008",name:"Indian Constitution",bucket:"C5",credit:0,note:"If incomplete"},
+ {code:"23UC0009",name:"Ecology & Environment",bucket:"C6",credit:0,note:"If incomplete"},
+ {code:"22UC0021",name:"Social Immersive Learning I",bucket:"C13",credit:1,note:"SIL I must be completed"},
+ {code:"22UC0022",name:"Social Immersive Learning II",bucket:"C13",credit:1,note:"SIL II must be completed"},
+ {code:"22UC0023",name:"Social Immersive Learning III",bucket:"C13",credit:1,note:"SIL III must be completed"},
+ {code:"23UC0017",name:"Vedic Mathematics",bucket:"C11",credit:0,note:"Verify degree applicability"}
+];
+const logicCheck={codes:["23UC0013","23UC0014","23UC0032"],name:"Global Logic Practicum",bucket:"C12",note:"Check applicable course code"};
+function extraRequirements(r){
+ const listed=new Set(r.courses.map(c=>String(c[1]||"").toUpperCase()));
+ const result=additionalRequirements.filter(item=>!listed.has(item.code));
+ if(!logicCheck.codes.some(c=>listed.has(c)))result.push({code:logicCheck.codes.join(" / "),name:logicCheck.name,bucket:logicCheck.bucket,credit:0,note:logicCheck.note});
+ return result;
+}
+function renderExtraRequirements(r){
+ const items=extraRequirements(r);
+ const display=byId("additional-course-list");
+ if(!items.length){display.innerHTML='<p class="no-extra-courses">All general checks are already in your HTR course plan.</p>';return;}
+ display.innerHTML=items.map(item=>'<div class="additional-course"><div class="additional-head"><span class="extra-bucket">'+escapeHTML(item.bucket)+'</span><strong>'+escapeHTML(item.name)+'</strong></div><div class="additional-meta"><span>'+escapeHTML(item.code)+'</span><b>'+item.credit+' cr</b></div><p>'+escapeHTML(item.note)+' · Check your own ERP result</p></div>').join("");
+}
+
 function render(id,r){
  active=r;activeId=id;
  const project=r.courses.find(c=>c[0]==="C0");
@@ -62,6 +86,7 @@ function render(id,r){
  const notes=notesOf(r);
  byId("note-count").textContent=notes.length?String(notes.length):"";
  byId("notes-list").innerHTML=notes.length?notes.map(n=>'<div class="note-item"><strong>'+escapeHTML(n[0])+'</strong> — '+escapeHTML(n[1])+'</div>').join(""):'<div class="note-item">Confirm course eligibility, credits and section availability with your faculty counsellor.</div>';
+ renderExtraRequirements(r);
  byId("result").hidden=false;
  byId("message").textContent="";
  byId("result").scrollIntoView({behavior:"smooth",block:"start"});
@@ -83,7 +108,7 @@ function planText(){
  if(!active)return "";
  const p=active.courses.find(c=>c[0]==="C0");
  return ["HTR REGISTRATION COURSE PLAN","Student: "+activeId,"Cluster: "+active.cluster+" · Training "+(active.cluster===1?"required":"not required"),"Department: "+active.dept+" · Group: "+(active.cluster===2?active.group:"N/A"),"","CAPSTONE (10 cr)","Course: "+(p?.[1]||"Verify"),"Skill section: "+active.skill,"Practical section: "+active.practical,"Practical faculty: "+(faculty[active.practical]||"Verify"),"Batch: "+active.batch,"","COURSES AND OPTIONS",
- ...coursesOf(active).map(c=>{const opts=options(c);return [c[0],c[2],c[1]||"",Number.isFinite(c[4])?c[4]+" cr":"credit to verify",opts.length?opts.map(o=>o.name+" ("+o.code+") "+o.sections).join(" / "):String(c[3])].join(" | ")}),"","Planning reference only. Check completed courses, awaiting results, eligibility and registration in official KL ERP. Confirm course codes and sections with your faculty counsellor."].join("\n");
+ ...coursesOf(active).map(c=>{const opts=options(c);return [c[0],c[2],c[1]||"",Number.isFinite(c[4])?c[4]+" cr":"credit to verify",opts.length?opts.map(o=>o.name+" ("+o.code+") "+o.sections).join(" / "):String(c[3])].join(" | ")}),"","ADDITIONAL R23 REQUIREMENTS TO VERIFY (NOT CONFIRMED PENDING)",...extraRequirements(active).map(x=>[x.bucket,x.name,x.code,x.credit+" cr",x.note].join(" | ")),"","Planning reference only. Check completed courses, awaiting results, eligibility and registration in official KL ERP. Confirm course codes and sections with your faculty counsellor."].join("\n");
 }
 function toast(message){const t=byId("toast");t.textContent=message;t.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("visible"),2700);}
 byId("copy-plan").addEventListener("click",async()=>{if(!active)return;try{await navigator.clipboard.writeText(planText());toast("Course plan copied")}catch{toast("Copy unavailable — use Print / PDF")}});
