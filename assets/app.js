@@ -2,6 +2,8 @@
 "use strict";
 const byId=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const guideSections={"A":{"C5":"S51–S55","C6":"S51–S55","OEME0005":"S51–S55","OEME0006":"S51–S55"},"B":{"C5":"S56–S61","C6":"S57","OEME0005":"S58","OEME0006":"NA"},"C":{"C5":"S61–S68","C6":"S69","OEME0005":"S81–S83, S87, S91","OEME0006":"S72"},"D":{"C5":"S52–S53, S55, S57–S63, S65–S67, S75","C6":"S69","OEME0005":"S81–S83, S87, S91","OEME0006":"S72"},"E":{"C5":"S61","C6":"S69","OEME0005":"S81–S83, S87, S91","OEME0006":"S72"}};
+const sourceGuideUrl="https://officeofregistrations-klef.vercel.app/option-selection";
 const faculty={"S1":"Dr. Shanmughan","S2":"Dr. Nilu Singh","S3":"Dr. Devulapalli V.A. Rama Sastry","S4":"Dr. Kolluru Venkata Ratnam","S5":"Dr. Govind Divakaran","S6":"Dr. Manoharmayum Dolpriya Devi","S7":"Dr. Akhilesh Kumar Dubey","S8":"Dr. Vivekananthan Venkateswaran","S9":"Dr. Monoj Sutradhar","S10":"Mr. T T Rajeswar Rao","S11":"Mr. Venkata Sai Chandrakanth"};
 let records=null,active=null,activeId="",loaded=false,toastTimer=null;
 function tokens(value){return [...String(value||"").matchAll(/\bS\d+(?:\s*[–-]\s*S?\d+)?\b/gi)].map(m=>m[0].replace(/\s+/g,"")).filter((v,i,a)=>a.indexOf(v)===i)}
@@ -11,18 +13,28 @@ function options(c){
 }
 function verifyDataset(d){if(!d||typeof d!=="object"||Array.isArray(d)||Object.keys(d).length!==196)throw Error("Registration dataset unavailable");for(const [id,r] of Object.entries(d)){if(!/^\d{10}$/.test(id)||!r||!Array.isArray(r.courses)||!Array.isArray(r.verify))throw Error("Invalid registration data");}return d}
 function coursesOf(r){return r.courses.filter(c=>c[0]!=="C0").slice().sort((a,b)=>Number(a[0].replace("C",""))-Number(b[0].replace("C","")))}
+function sectionConflict(group,code,offered){
+ const guide=guideSections[group]?.[code];
+ if(!guide)return "";
+ const normal=v=>String(v).replace(/\\s|[–-]/g,"").toUpperCase();
+ if(normal(guide)===normal(offered))return "";
+ return '<div class="source-conflict"><strong>Section lists differ</strong><span>Option form: '+escapeHTML(offered)+' · Registration guide: '+escapeHTML(guide)+'. Confirm the final section in the <a href="'+sourceGuideUrl+'" target="_blank" rel="noopener noreferrer">official faculty list</a>.</span></div>';
+}
 function renderCourse(c){
  const isElective=!!options(c).length;
+ const g=Number(active?.cluster)===2?active.group:null;
+ const directConflict=g&&(c[0]==="C5"||c[0]==="C6")?sectionConflict(g,c[0],c[3]):"";
  let body;
- if(isElective){const opts=options(c);body='<details class="elective"><summary>View '+opts.length+' course options and sections</summary>'+opts.map(o=>'<div class="elective-option"><div><strong>'+escapeHTML(o.name)+'</strong><small>'+escapeHTML(o.code)+'</small></div>'+chips(o.sections)+'</div>').join("")+'</details>'}
- else body='<div class="section-block"><span>Available section options</span>'+chips(c[3])+'</div>';
+ if(isElective){const opts=options(c);body='<details class="elective"><summary>View '+opts.length+' course options and sections</summary>'+opts.map(o=>'<div class="elective-option"><div><strong>'+escapeHTML(o.name)+'</strong><small>'+escapeHTML(o.code)+'</small></div><div>'+chips(o.sections)+(g?sectionConflict(g,o.code,o.sections):"")+'</div></div>').join("")+'</details>'}
+ else body='<div class="section-block"><span>Sections in option form</span>'+chips(c[3])+directConflict+'</div>';
  const credit=Number.isFinite(c[4])?c[4]+" cr":"Confirm credit";
  const name=c[2]==="ANY OE3"?"Open Elective 3 — choose one":c[2];
- return '<article class="course-card"><div class="course-top"><span class="bucket">'+escapeHTML(c[0])+'</span><div class="course-info"><h4>'+escapeHTML(name)+'</h4><small>'+escapeHTML(c[1]||"Elective course options")+'</small></div><span class="course-credit">'+escapeHTML(credit)+'</span></div>'+body+'</article>'
+ const eligibility=c[0]==="C14"&&activeId!=="2300030695"?'<p class="item-eligibility">C14 is 0 credits; confirm whether it is required and which section applies.</p>':c[0]==="C8"&&String(c[3]).includes("No eligible")?'<p class="item-eligibility">No C8 section is listed for this group. Do not select a different group without approval.</p>':"";
+ return '<article class="course-card"><div class="course-top"><span class="bucket">'+escapeHTML(c[0])+'</span><div class="course-info"><h4>'+escapeHTML(name)+'</h4><small>'+escapeHTML(c[1]||"Elective course options")+'</small></div><span class="course-credit">'+escapeHTML(credit)+'</span></div>'+body+eligibility+'</article>'
 }
 function notesOf(r){
  const excluded=/^FUNDAMENTALS OF MATHEMATICS \(BI\.P\.C\)$/i;
- const notes=(r.verify||[]).filter(n=>!excluded.test(n[0])).filter(n=>!/SIL I.?III/.test(n[0]));
+ const notes=(r.verify||[]).filter(n=>!excluded.test(n[0])).filter(n=>!/SIL I.?III/.test(n[0])).filter(n=>!/Section sources differ/i.test(String(n[1]||"")));
  const result=[],seen=new Set();
  for(const n of notes){let title=String(n[0]||""),description=String(n[1]||"");let key=title+"|"+description;if(!seen.has(key)){seen.add(key);result.push([title,description])}}
  return result.slice(0,12);
