@@ -47,12 +47,14 @@ const additionalRequirements=[
  {code:"22UC0021",name:"Social Immersive Learning I",bucket:"C13",credit:1,note:"SIL I must be completed"},
  {code:"22UC0022",name:"Social Immersive Learning II",bucket:"C13",credit:1,note:"SIL II must be completed"},
  {code:"22UC0023",name:"Social Immersive Learning III",bucket:"C13",credit:1,note:"SIL III must be completed"},
- {code:"23UC0017",name:"Vedic Mathematics",bucket:"C11",credit:0,note:"Verify degree applicability"}
+ {code:"23UC0017",name:"Vedic Mathematics",bucket:"C11",credit:0,note:"Verify degree applicability"},
+ {code:"OEPY0001",name:"Advanced Organic Chemistry",bucket:"C9",credit:3,note:"Only if your department group permits it; not automatically required"},
+ {code:"OEPY0002",name:"Regulatory Affairs",bucket:"C10",credit:3,note:"Only if your department group permits it; not automatically required"}
 ];
 const logicCheck={codes:["23UC0013","23UC0014","23UC0032"],name:"Global Logic Practicum",bucket:"C12",note:"Check applicable course code"};
 function extraRequirements(r){
  const listed=new Set(r.courses.map(c=>String(c[1]||"").toUpperCase()));
- const result=additionalRequirements.filter(item=>!listed.has(item.code));
+ const result=additionalRequirements.filter(item=>!listed.has(item.code) && (!(item.bucket==="C9"||item.bucket==="C10") || ["CSE","ECE"].includes(String(r.dept||"").toUpperCase())));
  if(!logicCheck.codes.some(c=>listed.has(c)))result.push({code:logicCheck.codes.join(" / "),name:logicCheck.name,bucket:logicCheck.bucket,credit:0,note:logicCheck.note});
  return result;
 }
