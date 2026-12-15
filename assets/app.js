@@ -100,7 +100,7 @@ function openRecord(row,id,demo){
  render();el("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function demo(){openRecord(DEMO,"DEMO",true);}
-el("hero-demo").addEventListener("click",demo);el("demo-btn").addEventListener("click",demo);
+el("hero-demo")?.addEventListener("click",demo);el("demo-btn").addEventListener("click",demo);
 el("search-form").addEventListener("submit",e=>{
  e.preventDefault();const id=el("student-id").value.trim();
  if(!/^\d{10}$/.test(id))return notify("Enter a valid 10-digit registration number.",true);
