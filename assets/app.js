@@ -68,7 +68,7 @@ function parseERPText(raw,expectedId){
  const text=String(raw||"");
  if(text.length<120||text.length>250000)throw Error("Paste the complete My CGPA summary and results table (up to 250,000 characters).");
  if(!/SEM END EXAM RESULT/i.test(text))throw Error("This does not look like the My CGPA results page. Include the heading and course table.");
- const awaiting=new Set(),passed=new Set(),other=new Set();
+ const awaiting=new Set(),passed=new Set(),other=new Set(),failed=new Set();
  const awaitingLine=text.match(/Result\s+Not\s+Yet\s+Declared\s*:\s*([^\r\n]*)/i);
  if(awaitingLine){for(const x of awaitingLine[1].toUpperCase().match(ERP_COURSE_RE)||[])awaiting.add(x);}
  let rowCount=0,matchedIdCount=0,otherStudent=false;
@@ -80,17 +80,17 @@ function parseERPText(raw,expectedId){
   const body=m[2].toUpperCase();
   for(const candidate of body.matchAll(ERP_COURSE_RE)){
    const code=candidate[0],tail=body.slice(candidate.index+code.length);
-   const grade=tail.match(/\s+(O|A\+|A|B\+|B|C\+|C|D|F|P|AB)\s+\d{1,2}\s+\d+\s+([A-Z])\s+20\d{2}-20\d{2}\b/);
+   const grade=tail.match(/\s+(O|A\+|A|B\+|B|C\+|C|D|DT|F(?:\([^)]*\))?|GP\/MP|P|AB)\s+\d{1,2}\s+\d+\s+(P|F|D|GP\/MP)\s+20\d{2}-20\d{2}\b/);
    if(!grade)continue;
    rowCount++;
    if(grade[2]==="P"&&!["F","AB"].includes(grade[1]))passed.add(code);
-   else other.add(code);
+   else{other.add(code);if(["F","D","GP/MP"].includes(grade[2])||/^(F|DT|GP\/MP)/.test(grade[1]))failed.add(code);}
    break;
   }
  }
  if(otherStudent)throw Error("These results contain a different student ID. Clear the box and paste only your own ERP record.");
  if(matchedIdCount===0||rowCount===0)throw Error("Could not read graded course rows. Copy the entire My CGPA results table, including Grade, Credits and Promotion columns.");
- return {awaiting,passed,other,rowCount,expectedId};
+ return {awaiting,passed,other,failed,rowCount,expectedId};
 }
 function courseReviewStatus(c){
  if(!erpReview)return null;
@@ -101,6 +101,7 @@ function courseReviewStatus(c){
  }
  if(codes.some(code=>erpReview.passed.has(code)&&erpReview.awaiting.has(code)))return "conflict";
  if(codes.some(code=>erpReview.passed.has(code)))return "passed";
+ if(codes.some(code=>erpReview.failed?.has(code)))return "review";
  if(codes.some(code=>erpReview.awaiting.has(code)))return "awaiting";
  if(codes.some(code=>erpReview.other.has(code)))return "review";
  return "unverified";
@@ -172,6 +173,7 @@ function render(){
  }));
  updateProgress();
  el("dashboard").hidden=false;
+ window.dispatchEvent(new CustomEvent("htr:render",{detail:{student,studentId,courses:courseEntries(),erpReview}}));
 }
 function openRecord(row,id,demo){
  student=row;studentId=id;demoMode=demo;filter="all";ticks.clear();erpReview=null;
