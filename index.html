@@ -1,56 +1,50 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#162541"><meta name="description" content="Student-built Y23 HTR course registration planner.">
-<title>HTR Hub — Registration made clear</title>
-<link rel="stylesheet" href="assets/styles.css?v=19"><script src="assets/app.js?v=19" defer></script>
-<script src="assets/planner.js?v=19" defer></script>
-</head><body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="top-note">✳ &nbsp; Student-built academic tool &nbsp;·&nbsp; Unofficial registration assistance</div>
-<header class="nav container"><a href="#lookup" class="logo"><span class="logo-mark">H</span><span>htr<em>hub</em><small>Y23 REGISTRATION</small></span></a><a class="nav-btn" href="#lookup">Search student</a></header>
-<main id="main">
-
-<section class="lookup" id="lookup"><div class="container">
-<div class="section-title"><h1>Y23 HTR Course Registration</h1><p>Even semester 2026–27 · Check requirements, choose sections, and prepare for registration.</p></div>
-<div class="lookup-grid"><div class="search-card">
-<div class="search-head"><span class="search-icon">⌕</span><div><h3>Search by registration number</h3><p>Enter your university registration number</p></div></div>
-<form id="search-form" novalidate><label for="student-id">REGISTRATION NUMBER</label><div class="search-box"><span>#</span><input id="student-id" type="text" maxlength="10" inputmode="numeric" autocomplete="off" placeholder="e.g. 230003XXXX"><button type="submit">Search →</button></div><p class="hint">196 students · Cluster 1: 32 training required · Cluster 2: 164 training not required. Capstone details restored from the individual project roster.</p></form>
-<div id="message" role="status" aria-live="polite"></div><div hidden><span id="source-name"></span><span id="source-caption"></span><button id="import-btn"></button><input id="file-picker" type="file"></div><div class="search-bottom" hidden><button id="demo-btn" class="link-btn" type="button">✦ Preview a sample student ↗</button><button id="clear-btn" class="link-btn secondary" type="button" hidden>Clear private data</button></div>
-</div></div><details class="rules"><summary>Registration instructions and official faculty list</summary><p>Select sports first and confirm your cluster. Select remaining buckets within the same cluster; avoid cross-cluster and cross-section selection. Complete pending SIL I, II and III. Confirm all components and fees with your counsellor before submitting. No course de-registration or backend modification.</p><p><strong>Capstone course code:</strong> The student-wise HTR project roster lists 23IE4057A for 195 students and 23IE4058A for one student, while the general guide lists 23IE4058A. Your displayed code follows the project roster; confirm the correct code in ERP with your counsellor.</p><p>Registration dates differ between slides 2 and 3 of the guide; confirm the deadline with your counsellor.</p><a href="https://officeofregistrations-klef.vercel.app/option-selection" target="_blank" rel="noopener">Official course, section and faculty list ↗</a></details>
-<section id="dashboard" class="dashboard" hidden tabindex="-1"><div class="dash-heading"><div><span class="kicker">STUDENT DETAILS</span><h2 id="dash-title">Your course roadmap</h2><p id="dash-subtitle"></p></div><div class="dash-actions"><button id="copy-btn" class="button outline">⧉ Copy selected plan</button><button id="print-btn" class="button primary">↥ Print / PDF</button></div></div>
-<div class="metric-grid"><div><small>DEPARTMENT</small><strong id="stat-dept">—</strong><span>As listed in source</span></div><div><small>CLUSTER / GROUP</small><strong id="stat-cluster">—</strong><span>Faculty-confirmed placement classification</span></div><div><small>COURSE OPTIONS</small><strong id="stat-courses">—</strong><span>Including project</span></div><div><small>LISTED PLAN CREDITS</small><strong id="stat-credits">—</strong><span>Before checking completed courses in ERP</span></div></div>
-
-<details id="erp-review" class="erp-review">
-  <summary><span>Step 1 — Compare with your My CGPA results</span><small>Student login remains on official ERP</small></summary>
-  <div class="erp-review-body">
-    <p>Sign in to <a href="https://newerp.kluniversity.in/index.php?r=studentinfo%2Fstudentendexamresult%2Fsearchgetmycgpa" target="_blank" rel="noopener noreferrer">KL ERP – My CGPA ↗</a> in another tab. Copy the <strong>SEM END EXAM RESULT</strong> summary and the course-results table, then paste them below.</p>
-    <label for="erp-text">Paste your My CGPA text</label>
-    <textarea id="erp-text" rows="6" spellcheck="false" placeholder="SEM END EXAM RESULT&#10;Result Not Yet Declared : 23UC0026,...&#10;#   University Id   Student Name   Course Code ..."></textarea>
-    <div class="erp-actions"><button type="button" class="button primary" id="erp-analyze">Check my courses</button><button type="button" class="button outline" id="erp-clear">Clear ERP data</button></div>
-    <p class="erp-privacy">Your pasted results are analyzed in this browser tab only. They are not uploaded or saved. When the beta summary and detailed grades disagree, treat the record as needing faculty/COE verification.</p>
-    <div id="erp-results" aria-live="polite"></div>
-  </div>
-</details>
-
-<div class="reg-workspace" id="registration-workspace">
-<div class="workspace-head"><span class="kicker">STUDENT REGISTRATION WORKSPACE</span><h3>Find your remaining courses and prepare to register</h3><p>Review your My CGPA results, select only applicable courses, choose an eligible section, and prepare your official ERP checklist.</p></div>
-<div class="workflow-steps"><div><b>1</b>Find your record</div><div><b>2</b>Check My CGPA</div><div><b>3</b>Choose sections</div><div><b>4</b>Register on ERP</div></div>
-<div class="reg-stats" id="reg-stats"></div><p class="reg-explainer" id="reg-explainer"></p><div id="reg-backlogs" class="reg-backlogs" aria-live="polite"></div>
-</div><div class="dash-grid"><div class="dash-card"><div class="card-title"><div><span class="kicker">STEP 2 · PERSONALIZED COURSES</span><h3>Your course roadmap</h3></div><span id="course-count" class="pill">0 courses</span></div><div class="reg-filters" role="group" aria-label="Course status filters"><button data-reg-filter="attention" class="active">Needs attention</button><button data-reg-filter="need">To register</button><button data-reg-filter="awaiting">Awaiting result</button><button data-reg-filter="passed">Completed</button><button data-reg-filter="all">All courses</button></div><div id="course-list"></div></div>
-
-<section class="dash-card plan-summary"><div class="card-title"><div><span class="kicker">YOUR REGISTRATION LIST</span><h3>Selected courses and sections</h3></div><strong id="reg-progress">0 selected</strong></div>
-<p class="footnote" id="reg-credits">Select applicable courses to calculate planned credits.</p><div id="reg-selected"></div>
-<div class="reg-final-actions"><button type="button" id="reg-download" class="button primary">Download checklist</button><a class="button outline" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer">Open official KL ERP ↗</a></div>
-<p class="footnote">This checklist does not submit registrations. Register on the university portal and confirm course codes, fees, and section availability with your counsellor.</p></section>
-<details class="mandatory-audit"><summary>Check SIL and mandatory zero-credit courses</summary><p class="footnote">Course-code checks from the university guide; applicability and equivalences must be confirmed by faculty. Not found in ERP does not automatically mean pending.</p><div id="reg-mandatory"></div></details><div class="side-cards"><div class="dash-card"><span class="kicker">PROJECT ALLOCATION</span><h3>Capstone details</h3><div class="project-grid"><div><small>Skill section</small><strong id="skill">—</strong></div><div><small>Practical section &amp; faculty</small><strong id="practical">—</strong></div><div><small>Project batch</small><strong id="batch">—</strong></div></div><p class="footnote">Skill, practical, batch and faculty come from the student-wise project roster. Verify the course code in ERP before registration.</p></div>
-<div class="dash-card"><span class="kicker">PERSONAL CHECKLIST</span><h3>Plan your next steps</h3><div class="progress-text"><b id="progress-text">0 of 4</b><span id="progress-percent">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div><div id="tasks"></div><p class="footnote">This checklist does not submit or modify a university registration.</p></div>
-<div class="dash-card"><span class="kicker">NEEDS VERIFICATION</span><h3>Before you register</h3><p id="verify-note" class="footnote"></p><div id="verify-list"></div></div>
-</div></div></section>
-</div></section>
-
-
-
-</main><footer><div class="container footer-content"><div class="footer-brand">htr<span>hub</span><small>Even semester 2026–27</small></div><p>Independent Y23 HTR student project.<br>Independent student resource · verify with official portal.</p><a href="#lookup">Back to top ↑</a></div></footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="HTR Y23 registration course and section lookup — one student ID, one clear plan.">
+<title>HTR Registration Hub — Course & Section Lookup</title>
+<link rel="stylesheet" href="assets/styles.css?v=20">
+<script src="assets/app.js?v=20" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="shell header-inner"><a class="brand" href="./" aria-label="HTR Registration Hub home"><span class="brand-icon">H</span><span><strong>HTR Hub</strong><small>Y23 · Even Semester 2026–27</small></span></a><span class="header-tag">KL University</span></div></header>
+<main id="main" class="shell">
+<section class="intro" aria-labelledby="headline">
+ <span class="eyebrow">HTR COURSE REGISTRATION</span>
+ <h1 id="headline">Your registration details.<br><span>One simple search.</span></h1>
+ <p>Find your allocated Capstone sections and the course options listed for you. No ERP paste, extra forms or duplicate work.</p>
+ <form id="search-form" class="lookup-form" novalidate>
+  <label for="student-id">University registration number</label>
+  <div class="input-wrap"><input id="student-id" name="student-id" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="off" placeholder="Enter 10-digit student ID" aria-describedby="search-help" required><button id="search-btn" type="submit">Show my courses <span aria-hidden="true">→</span></button></div>
+  <p id="search-help" class="form-hint">Student ID only · No password or ERP login on this website</p>
+ </form>
+ <div id="message" class="message" role="status" aria-live="polite"></div>
+</section>
+<section id="result" class="result" hidden tabindex="-1" aria-label="Your registration plan">
+ <div class="result-title"><div><span class="eyebrow">YOUR REGISTRATION PLAN</span><h2>Course & section details</h2><p id="student-heading"></p></div><div class="actions"><button id="copy-plan" class="secondary-btn" type="button">Copy plan</button><button id="print-plan" class="secondary-btn" type="button">Print / PDF</button></div></div>
+ <div class="student-facts"><div><span>Cluster</span><strong id="cluster-display">—</strong><small id="training-display"></small></div><div><span>Department</span><strong id="dept-display">—</strong><small>As listed in HTR records</small></div><div><span>Group</span><strong id="group-display">—</strong><small id="group-helper"></small></div></div>
+ <section class="capstone-panel" aria-labelledby="project-title">
+  <div class="section-heading"><div><span class="eyebrow">CAPSTONE ALLOCATION · C0</span><h3 id="project-title">Project skill & practical</h3></div><span class="credit-chip">10 credits</span></div>
+  <div class="project-values"><div><span>Skill section</span><strong id="skill-section">—</strong></div><div><span>Practical section</span><strong id="practical-section">—</strong></div><div><span>Project batch</span><strong id="project-batch">—</strong></div></div>
+  <div class="project-bottom"><div><span>Practical faculty</span><strong id="faculty-display">—</strong></div><div><span>Project course code</span><strong id="project-code">—</strong></div></div>
+  <div id="project-alert" class="project-alert" hidden></div>
+ </section>
+ <section class="courses-panel" aria-labelledby="courses-title">
+  <div class="section-heading"><div><span class="eyebrow">COURSE LOOKUP</span><h3 id="courses-title">Courses to review for registration</h3><p>Use these allocated course and section options when registering. Courses already completed or awaiting results must be checked in the official ERP.</p></div><span id="course-number" class="count-pill"></span></div>
+  <div id="course-list" class="course-list"></div>
+  <div class="course-summary"><span>Listed course credits, including Capstone</span><strong id="credit-total">—</strong></div>
+  <p class="credit-footnote">This is the total shown in your candidate registration plan, <strong>not</strong> a verified remaining-credit total. Elective choices are counted once.</p>
+ </section>
+ <section class="finish-panel"><div><span class="eyebrow">NEXT STEP</span><h3>Ready to register?</h3><p>Check completed subjects and result-awaiting courses in KL ERP, then register only applicable pending courses and eligible sections with your counsellor.</p></div><div class="finish-actions"><a class="main-link" href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer">Open KL ERP <span aria-hidden="true">↗</span></a><a class="outline-link" href="https://officeofregistrations-klef.vercel.app/option-selection" target="_blank" rel="noopener noreferrer">Official sections & faculty <span aria-hidden="true">↗</span></a></div></section>
+ <details class="review-box"><summary>Important course or section notes <span id="note-count" class="note-count"></span></summary><div id="notes-list"></div></details>
+</section>
+<section class="how-it-works"><span class="eyebrow">QUICK REMINDER</span><div class="reminder-content"><p><strong>For all 196 HTR students:</strong> Your cluster and Capstone details come from the supplied student lists. Select sections only within your applicable cluster and department, confirm any zero-credit courses, and register on the official university ERP.</p><a href="https://officeofregistrations-klef.vercel.app/option-selection" target="_blank" rel="noopener noreferrer">Check official faculty list ↗</a></div></section>
+</main>
+<footer class="site-footer"><div class="shell"><span>HTR Registration Hub · Y23</span><span>Student coordination tool · Not an official ERP registration</span></div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
