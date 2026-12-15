@@ -36,3 +36,34 @@ body{background:#f6f8fb}.top-note{padding:6px;font-size:10px}.nav{height:58px}.n
 .capstone-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.capstone-sections>div{background:white;border:1px solid #d1e3ea;border-radius:9px;padding:12px}.capstone-sections strong,.capstone-extra strong{display:block;font-size:12px;color:#344b66}.capstone-sections .section-token{font-size:28px;border:0;padding:2px 0;margin:6px 0 0}.capstone-extra{display:grid;gap:4px;margin-top:12px}.capstone-extra span{font-size:16px;font-weight:700;overflow-wrap:anywhere;margin-bottom:6px}
 /* HTR V15 — consolidated readable project allocation */
 .capstone-sections strong{font-size:13px!important;color:#2e4660}.capstone-sections>div{background:#fff;border:1px solid #b3d4dd;box-shadow:0 1px 0 rgba(15,55,79,.04)}.capstone-sections .section-token{font-size:clamp(28px,3vw,36px)!important;font-weight:900;color:#075d63}.capstone-extra{background:#fff;border:1px solid #d1e3ea;border-radius:9px;padding:12px}.capstone-extra span{color:#18344c}.course-section:has(.capstone-sections){background:#eaf3f6!important}.metric-grid strong{font-size:clamp(17px,2vw,22px)!important}.hint{line-height:1.55}.rules p{line-height:1.65}@media(max-width:430px){.capstone-sections{gap:8px}.capstone-sections>div{padding:10px}.capstone-sections .section-token{font-size:30px!important}}
+
+/* Version 16: optional private ERP comparison */
+.erp-review{background:#fff;border:1px solid #d8e2ed;border-radius:14px;margin:18px 0 22px;overflow:hidden}
+.erp-review>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 20px;font-weight:800;color:#15334b;list-style:none}
+.erp-review>summary::-webkit-details-marker{display:none}
+.erp-review>summary::after{content:"+";font-size:24px;font-weight:500}
+.erp-review[open]>summary::after{content:"−"}
+.erp-review>summary small{font-weight:500;color:#607489;font-size:12px}
+.erp-review-body{border-top:1px solid #e6edf2;padding:18px 20px}
+.erp-review-body p{font-size:13px;line-height:1.65;color:#526580}
+.erp-review-body a{text-decoration:underline;color:#0d627a}
+.erp-review-body label{display:block;font-size:12px;font-weight:800;letter-spacing:.02em;margin:12px 0 8px}
+#erp-text{display:block;width:100%;min-height:135px;resize:vertical;border:1px solid #bfcbd8;background:#fbfcfe;border-radius:9px;padding:13px;font-size:13px;line-height:1.5;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#20354f}
+#erp-text:focus{outline:3px solid #c8e8e9;border-color:#16858b}
+.erp-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.erp-actions button{min-height:44px}
+.erp-review-body p.erp-privacy{font-size:12px;color:#687a8d}
+.erp-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.erp-summary>div{background:#f2f7f9;border:1px solid #e3ecef;border-radius:9px;padding:14px}
+.erp-summary strong{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2;color:#075d63}
+.erp-summary small{display:block;font-size:11px;line-height:1.45;margin-top:7px;color:#4f6276}
+.erp-pill{display:inline-flex;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;margin:9px 0 2px 0}
+.erp-pill.erp-passed{background:#e2f4ea;color:#16734b}
+.erp-pill.erp-awaiting{background:#fff0d4;color:#825b0e}
+.erp-pill.erp-unverified,.erp-pill.erp-review{background:#edf1f6;color:#47596d}
+.erp-pill.erp-conflict{background:#ffdfdf;color:#8c2525}
+.course-erp-passed{border-left:4px solid #269b6a!important}
+.course-erp-awaiting{border-left:4px solid #d6a03c!important}
+.erp-result-note{margin-top:12px}
+@media(max-width:760px){.erp-review>summary{align-items:flex-start;flex-direction:column;padding:15px}.erp-review>summary::after{display:none}.erp-review-body{padding:14px}.erp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.erp-actions button{flex:1}.erp-summary strong{font-size:22px}}
+@media print{.erp-review-body textarea,.erp-actions{display:none}.erp-review>summary{padding:8px}}
