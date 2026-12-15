@@ -42,9 +42,7 @@ function render(id,r){
  byId("project-batch").textContent=r.batch||"Verify";
  byId("faculty-display").textContent=faculty[r.practical]||"Verify faculty with official list";
  byId("project-code").textContent=project?.[1]||"Verify";
- const alert=byId("project-alert");
- alert.hidden=project?.[1]==="23IE4058A";
- alert.textContent="Project code check: the student-wise project roster lists "+(project?.[1]||"an unconfirmed code")+", while the general registration guide lists 23IE4058A. Confirm the correct course code before registration.";
+
  byId("course-list").innerHTML=other.length?other.map(renderCourse).join(""):'<p>No additional courses in this registration list. Check any outstanding requirements with your counsellor.</p>';
  byId("course-number").textContent=other.length+" course"+(other.length===1?"":"s");
  const known=r.courses.filter(c=>Number.isFinite(c[4])),sum=known.reduce((n,c)=>n+c[4],0);
