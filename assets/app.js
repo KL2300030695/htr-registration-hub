@@ -13,6 +13,8 @@ const DEMO = {
  ],
  verify:[["Demo values","Not actual student allocations"],["Project credits","Check official notification"]]
 };
+const practicalFaculty = {"S1":"Dr. Shanmughan","S2":"Dr. Nilu Singh","S3":"Dr. Devulapalli V.A. Rama Sastry","S4":"Dr. Kolluru Venkata Ratnam","S5":"Dr. Govind Divakaran","S6":"Dr. Manoharmayum Dolpriya Devi","S7":"Dr. Akhilesh Kumar Dubey","S8":"Dr. Vivekananthan Venkateswaran","S9":"Dr. Monoj Sutradhar","S10":"Mr. T T Rajeswar Rao","S11":"Mr. VENKATASAICHANDRAKANTH"};
+const practicalLabel = v => practicalFaculty[v] ? v+" — "+practicalFaculty[v] : show(v);
 const el = id => document.getElementById(id);
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const show = v => v == null || String(v).trim()==="" ? "Not specified" : String(v).trim();
@@ -47,11 +49,24 @@ function courseEntries(){
   project:String(a[0]).toUpperCase()==="C0"||/CAPSTONE|PROJECT/i.test(safeString(a[2]))
  }));
 }
+function sectionTokens(value){
+ return escapeHTML(value).replace(/S\d+(?:\s*[–-]\s*S?\d+)?/g, m=>'<span class="section-token">'+m+'</span>');
+}
+function sectionDisplay(value){
+ return String(value).split(" • ").map(line=>{
+ const i=line.lastIndexOf(": ");
+ return i>=0?'<div class="elective-row"><span class="elective-name">'+escapeHTML(line.slice(0,i))+'</span><div class="section-values">'+sectionTokens(line.slice(i+2))+'</div></div>':'<div class="section-values">'+sectionTokens(line)+'</div>';
+ }).join("");
+}
+function projectSections(){
+ return '<div class="capstone-sections"><div><strong>Skill Section</strong>'+sectionTokens(show(student.skill))+'</div><div><strong>Practical Section</strong>'+sectionTokens(show(student.practical))+'</div></div><div class="capstone-extra"><strong>Practical Faculty</strong><span>'+escapeHTML(practicalLabel(student.practical).replace(/^S\d+\s*—\s*/,''))+'</span><strong>Project Batch</strong><span>'+escapeHTML(show(student.batch))+'</span></div>';
+}
 function makeCourse(c){
- const credit=c.credit===null||!Number.isFinite(c.credit)?"Not listed":c.credit+" cr";
+ const credit=c.credit===null||!Number.isFinite(c.credit)?"Verify credit":c.credit+" cr";
+ const projectNote=c.project?(c.code==="23IE4058A"?"Student-wise project roster: skill, practical and batch allocations. Confirm with ERP.":"Student-wise project roster lists 23IE4057A; the general guide lists 23IE4058A. Confirm the course code on ERP with your counsellor."):"Candidate section option only — not a confirmed enrollment. Choose only one OE3 if applicable.";
  return '<article class="course"><div class="course-main"><span class="bucket '+(c.project?'project':'')+'">'+escapeHTML(c.bucket)+'</span><div class="course-info"><h4>'+escapeHTML(c.name)+'</h4><p>'+escapeHTML(c.code||"Code not specified")+'</p></div><span class="credits">'+escapeHTML(credit)+'</span></div>'+
- '<div class="course-section"><strong>'+(c.project?"Skill / practical sections":"Possible section options")+':</strong> '+escapeHTML(c.sections)+'</div>'+
- '<p class="course-note">'+escapeHTML(c.project?"Project allocation in source — confirm in official portal.":"Candidate course/section option only — not a confirmed enrollment.")+'</p></article>';
+ '<div class="course-section">'+(c.project?projectSections():'<strong>Possible section options:</strong>'+sectionDisplay(c.sections))+'</div>'+
+ '<p class="course-note">'+escapeHTML(projectNote)+'</p></article>';
 }
 const taskList=[
  ["review","Review your course requirements"],
@@ -70,15 +85,15 @@ function render(){
  const courses=courseEntries();
  const available=courses.filter(c=>filter==="all"||(filter==="project"?c.project:!c.project));
  el("dash-title").textContent=demoMode?"Demo registration plan":"Your registration plan";
- el("dash-subtitle").textContent=(demoMode?"FICTIONAL STUDENT":"Student "+maskId(studentId))+" · Planning only · Confirm with university";
+ el("dash-subtitle").textContent=(demoMode?"FICTIONAL STUDENT":"Student "+maskId(studentId))+" · Proposed options · Confirm pending subjects in ERP";
  el("stat-dept").textContent=show(student.dept);
- el("stat-cluster").textContent=show(student.cluster)+" / "+show(student.group);
+ el("stat-cluster").textContent=show(student.cluster)+(Number(student.cluster)===1?" — Training required":" — Training not required")+(Number(student.cluster)===2?" / "+show(student.group):"");
  el("stat-courses").textContent=String(courses.length);
  const known=courses.filter(c=>c.credit!==null&&Number.isFinite(c.credit));
  const credits=known.reduce((sum,c)=>sum+c.credit,0);
  el("stat-credits").textContent=String(credits)+(known.length<courses.length?"+":"");
  el("course-count").textContent=courses.length+(courses.length===1?" course":" courses");
- el("skill").textContent=show(student.skill);el("practical").textContent=show(student.practical);el("batch").textContent=show(student.batch);
+ el("skill").textContent=show(student.skill);el("practical").textContent=practicalLabel(student.practical);el("batch").textContent=show(student.batch);
  el("course-list").innerHTML=available.length?available.map(makeCourse).join(""):'<p class="footnote">No course entries in this category.</p>';
  el("verify-note").textContent=show(student.notes||"Check all information against official registration notices.");
  const notes=Array.isArray(student.verify)?student.verify.slice(0,40):[];
@@ -101,10 +116,10 @@ function openRecord(row,id,demo){
 }
 function demo(){openRecord(DEMO,"DEMO",true);}
 el("hero-demo")?.addEventListener("click",demo);el("demo-btn").addEventListener("click",demo);
-el("search-form").addEventListener("submit",e=>{
+el("search-form").addEventListener("submit",async e=>{
  e.preventDefault();const id=el("student-id").value.trim();
  if(!/^\d{10}$/.test(id))return notify("Enter a valid 10-digit registration number.",true);
- if(!records)return notify("Load an authorized private JSON file first, or try the fictional demo.",true);
+ if(!records){try{const response=await fetch("registration.json",{cache:"no-store"});if(!response.ok)throw Error("Unavailable");records=validateDataset(await response.json());}catch{return notify("Registration list unavailable. Please retry.",true);}}
  if(!Object.prototype.hasOwnProperty.call(records,id)){
   el("dashboard").hidden=true;return notify("No matching record found in this file. Check your ID and source list.",true);
  }
@@ -140,7 +155,7 @@ function textPlan(){
   "HTR HUB | UNOFFICIAL REGISTRATION PLAN",
   demoMode?"FICTIONAL DEMO":"Student "+maskId(studentId),
   "Department: "+show(student.dept),"Cluster: "+show(student.cluster),"Group: "+show(student.group),
-  "Project skill: "+show(student.skill),"Project practical: "+show(student.practical),"Project batch: "+show(student.batch),
+  "Project skill: "+show(student.skill),"Project practical: "+practicalLabel(student.practical),"Project batch: "+show(student.batch),
   "",...courseEntries().map(c=>[c.bucket,c.name,c.code||"No code",c.sections,"Credits "+(c.credit??"unknown"),c.project?"Project allocation source":"Candidate section option"].join(" | ")),
   "","Verification: "+show(student.notes),
   ...(Array.isArray(student.verify)?student.verify.map(n=>Array.isArray(n)?n.map(safeString).join(" — "):safeString(n)):[]),
