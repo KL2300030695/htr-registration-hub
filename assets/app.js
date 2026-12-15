@@ -1,0 +1,159 @@
+(() => {
+"use strict";
+// Public site intentionally contains NO real student data.
+// Real records may be loaded only from a user-selected file into tab memory.
+const DEMO = {
+ dept:"CSE",group:"E",cluster:2,skill:"S2",practical:"S9",batch:"DEMO-01",
+ notes:"This is fictional demo content. Project credits and C14 applicability require official verification.",
+ courses:[
+  ["C0","DEMO-CAPSTONE","Capstone Project (HTR)","S2 / S9",null,"Assigned project source"],
+  ["C7",null,"Open Elective – 3","Choose from available options",3,"Pending source; section options only"],
+  ["C3","DEMO-MGMT","Basics of Marketing for Engineers","Example section options",4,"Pending source; section options only"],
+  ["C4","DEMO-VALUES","Human Values","Example section options",2,"Pending source; section options only"]
+ ],
+ verify:[["Demo values","Not actual student allocations"],["Project credits","Check official notification"]]
+};
+const el = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g,ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const show = v => v == null || String(v).trim()==="" ? "Not specified" : String(v).trim();
+const safeString = v => typeof v==="string" || typeof v==="number" ? String(v) : "";
+const maskId = value => String(value).slice(0,3) + "•••" + String(value).slice(-4);
+let records=null, student=null, studentId="", demoMode=false, filter="all", ticks=new Set(), toastTimeout;
+function notify(msg,error=false){
+ const box=el("message");box.className="message"+(error?" error":"");box.textContent=msg;
+}
+function toast(msg){
+ const box=el("toast");box.textContent=msg;box.classList.add("show");
+ clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>box.classList.remove("show"),3000);
+}
+function validateDataset(data){
+ if(!data||Array.isArray(data)||typeof data!=="object") throw Error("Expected an object keyed by 10-digit registration numbers.");
+ const entries=Object.entries(data);
+ if(entries.length<1||entries.length>10000) throw Error("Dataset must have 1–10,000 student records.");
+ const output=Object.create(null);
+ for(const [id,row] of entries){
+  if(!/^\d{10}$/.test(id)||!row||typeof row!=="object"||!Array.isArray(row.courses)||row.courses.length>35||
+   row.courses.some(c=>!Array.isArray(c)||c.length<4||c.length>10))
+   throw Error("Invalid student or course row. Expected the HTR Portal JSON export.");
+  output[id]=row;
+ }
+ return output;
+}
+function courseEntries(){
+ return student.courses.map((a,index)=>({
+  index, bucket:show(a[0]), code:safeString(a[1]), name:show(a[2]),
+  sections:show(a[3]), credit:a[4]===null||a[4]===undefined||a[4]===""?null:Number(a[4]),
+  basis:safeString(a[5]),
+  project:String(a[0]).toUpperCase()==="C0"||/CAPSTONE|PROJECT/i.test(safeString(a[2]))
+ }));
+}
+function makeCourse(c){
+ const credit=c.credit===null||!Number.isFinite(c.credit)?"Not listed":c.credit+" cr";
+ return '<article class="course"><div class="course-main"><span class="bucket '+(c.project?'project':'')+'">'+escapeHTML(c.bucket)+'</span><div class="course-info"><h4>'+escapeHTML(c.name)+'</h4><p>'+escapeHTML(c.code||"Code not specified")+'</p></div><span class="credits">'+escapeHTML(credit)+'</span></div>'+
+ '<div class="course-section"><strong>'+(c.project?"Skill / practical sections":"Possible section options")+':</strong> '+escapeHTML(c.sections)+'</div>'+
+ '<p class="course-note">'+escapeHTML(c.project?"Project allocation in source — confirm in official portal.":"Candidate course/section option only — not a confirmed enrollment.")+'</p></article>';
+}
+const taskList=[
+ ["review","Review your course requirements"],
+ ["sections","Check section eligibility and availability"],
+ ["project","Verify project skill and practical sections"],
+ ["submit","Register on the official university portal"]
+];
+function updateProgress(){
+ const pct=Math.round(ticks.size/taskList.length*100);
+ el("progress-text").textContent=ticks.size+" of "+taskList.length+" reviewed";
+ el("progress-percent").textContent=pct+"%";
+ el("progress-fill").style.width=pct+"%";
+}
+function render(){
+ if(!student)return;
+ const courses=courseEntries();
+ const available=courses.filter(c=>filter==="all"||(filter==="project"?c.project:!c.project));
+ el("dash-title").textContent=demoMode?"Demo registration plan":"Your registration plan";
+ el("dash-subtitle").textContent=(demoMode?"FICTIONAL STUDENT":"Student "+maskId(studentId))+" · Planning only · Confirm with university";
+ el("stat-dept").textContent=show(student.dept);
+ el("stat-cluster").textContent=show(student.cluster)+" / "+show(student.group);
+ el("stat-courses").textContent=String(courses.length);
+ const known=courses.filter(c=>c.credit!==null&&Number.isFinite(c.credit));
+ const credits=known.reduce((sum,c)=>sum+c.credit,0);
+ el("stat-credits").textContent=String(credits)+(known.length<courses.length?"+":"");
+ el("course-count").textContent=courses.length+(courses.length===1?" course":" courses");
+ el("skill").textContent=show(student.skill);el("practical").textContent=show(student.practical);el("batch").textContent=show(student.batch);
+ el("course-list").innerHTML=available.length?available.map(makeCourse).join(""):'<p class="footnote">No course entries in this category.</p>';
+ el("verify-note").textContent=show(student.notes||"Check all information against official registration notices.");
+ const notes=Array.isArray(student.verify)?student.verify.slice(0,40):[];
+ el("verify-list").innerHTML=notes.length?notes.map(n=>'<div class="warning">⚠ '+escapeHTML(Array.isArray(n)?n.map(safeString).join(" — "):safeString(n))+'</div>').join(""):'<div class="warning">Confirm all requirements, credits and sections through the official portal.</div>';
+ el("tasks").innerHTML=taskList.map(([key,label])=>'<label class="task"><input type="checkbox" data-task="'+key+'" '+(ticks.has(key)?"checked":"")+'><span>'+escapeHTML(label)+'</span></label>').join("");
+ el("tasks").querySelectorAll("input").forEach(box=>box.addEventListener("change",()=>{
+  if(box.checked)ticks.add(box.dataset.task);else ticks.delete(box.dataset.task);
+  updateProgress();
+ }));
+ updateProgress();
+ el("dashboard").hidden=false;
+}
+function openRecord(row,id,demo){
+ student=row;studentId=id;demoMode=demo;filter="all";ticks.clear();
+ document.querySelectorAll("[data-filter]").forEach(button=>{
+  const active=button.dataset.filter==="all";button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+ });
+ el("message").textContent="";el("message").className="";
+ render();el("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function demo(){openRecord(DEMO,"DEMO",true);}
+el("hero-demo").addEventListener("click",demo);el("demo-btn").addEventListener("click",demo);
+el("search-form").addEventListener("submit",e=>{
+ e.preventDefault();const id=el("student-id").value.trim();
+ if(!/^\d{10}$/.test(id))return notify("Enter a valid 10-digit registration number.",true);
+ if(!records)return notify("Load an authorized private JSON file first, or try the fictional demo.",true);
+ if(!Object.prototype.hasOwnProperty.call(records,id)){
+  el("dashboard").hidden=true;return notify("No matching record found in this file. Check your ID and source list.",true);
+ }
+ openRecord(records[id],id,false);
+});
+el("import-btn").addEventListener("click",()=>el("file-picker").click());
+el("file-picker").addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>8*1024*1024)throw Error("File is larger than 8 MB.");
+  const loaded=validateDataset(JSON.parse(await file.text()));
+  records=loaded;student=null;ticks.clear();el("dashboard").hidden=true;
+  el("source-name").textContent=Object.keys(records).length+" private student records";
+  el("source-caption").textContent="Local memory only · cleared on refresh";
+  el("clear-btn").hidden=false;notify("Private dataset loaded. Search by registration number.");toast("Dataset loaded locally");
+ }catch(err){notify("Import failed: "+String(err.message||err),true);}
+ event.target.value="";
+});
+el("clear-btn").addEventListener("click",()=>{
+ records=null;student=null;ticks.clear();el("dashboard").hidden=true;el("clear-btn").hidden=true;el("student-id").value="";
+ el("source-name").textContent="No private records loaded";
+ el("source-caption").textContent="Your data stays on this device, in this tab.";
+ notify("Private data cleared from this tab.");
+});
+document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
+ filter=button.dataset.filter;
+ document.querySelectorAll("[data-filter]").forEach(b=>{
+  const active=b===button;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
+ });render();
+}));
+function textPlan(){
+ return [
+  "HTR HUB | UNOFFICIAL REGISTRATION PLAN",
+  demoMode?"FICTIONAL DEMO":"Student "+maskId(studentId),
+  "Department: "+show(student.dept),"Cluster: "+show(student.cluster),"Group: "+show(student.group),
+  "Project skill: "+show(student.skill),"Project practical: "+show(student.practical),"Project batch: "+show(student.batch),
+  "",...courseEntries().map(c=>[c.bucket,c.name,c.code||"No code",c.sections,"Credits "+(c.credit??"unknown"),c.project?"Project allocation source":"Candidate section option"].join(" | ")),
+  "","Verification: "+show(student.notes),
+  ...(Array.isArray(student.verify)?student.verify.map(n=>Array.isArray(n)?n.map(safeString).join(" — "):safeString(n)):[]),
+  "","NOT AN OFFICIAL REGISTRATION. Verify on the university portal."
+ ].join("\n");
+}
+el("copy-btn").addEventListener("click",async()=>{
+ if(!student)return;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(textPlan());}
+  else{const ta=document.createElement("textarea");ta.value=textPlan();document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("Copy unavailable");}
+  toast("Plan copied to clipboard");
+ }catch{toast("Copy not available. Try Print / PDF.");}
+});
+el("print-btn").addEventListener("click",()=>{if(student)window.print();});
+})();
