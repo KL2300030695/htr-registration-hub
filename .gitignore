@@ -1,0 +1,11 @@
+# Confidential student academic data
+data.json
+student-data.json
+private/
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+node_modules/
+.DS_Store
