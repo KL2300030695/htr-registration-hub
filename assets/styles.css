@@ -19,3 +19,25 @@ html{background:#fff9fa}body{background:#fff9fa}
 .finish-panel{background:#761326;border-color:#761326}.finish-actions .main-link{background:#d12b47}.finish-actions .main-link:hover{background:#b71f3d}
 .site-header{border-bottom-color:#f0e3e6}.capstone-panel{background:linear-gradient(115deg,#fff,#fff5f7)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* V26 — second course column. Source-based requirements only, never academic status. */
+.course-columns{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(255px,1fr);gap:15px;align-items:start}
+.course-columns .courses-panel{min-width:0}
+.other-checks-panel{background:#fff;border:1px solid #eadde0;border-radius:16px;padding:22px;margin-bottom:15px;min-width:0}
+.other-checks-panel h3{font-size:21px;line-height:1.28;letter-spacing:-.45px;color:#462b35;margin:7px 0 9px}
+.other-checks-panel>p{font-size:12px;color:#795e68;line-height:1.65;margin:0 0 15px}
+.additional-course-list{display:grid;gap:9px}
+.additional-course{background:#fffafb;border:1px solid #f0e3e7;border-radius:10px;padding:12px}
+.additional-head{display:flex;align-items:center;gap:8px;min-width:0}
+.additional-head strong{font-size:12px;color:#442b36;line-height:1.4;overflow-wrap:anywhere}
+.extra-bucket{flex-shrink:0;background:#ffe9ee;color:#ac1835;border-radius:7px;padding:5px 7px;font-size:10px;font-weight:900}
+.additional-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:7px 0 0;color:#7c6b73;font-size:10px;overflow-wrap:anywhere}
+.additional-meta b{white-space:nowrap;font-size:11px;color:#86243a}
+.additional-course p{font-size:11px;color:#8e6e79;margin:6px 0 0;line-height:1.55}
+.other-checks-panel .extra-privacy-note{margin:16px 0 12px;background:#fff2f5;border:1px solid #f4dbe1;padding:10px;border-radius:8px;color:#7c3d50}
+.extra-erp-link{display:block;border:1px solid #e9bcc8;background:#fff;color:#a21634;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:800;text-align:center;text-decoration:none}
+.extra-erp-link:hover{background:#fff2f6}
+.no-extra-courses{font-size:12px;color:#866571}
+@media(max-width:900px){.course-columns{grid-template-columns:1fr}.other-checks-panel{padding:18px}.additional-course-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.additional-course-list{grid-template-columns:1fr}.course-columns{gap:0}.other-checks-panel{padding:17px}}
+@media print{.course-columns{display:block}.other-checks-panel,.courses-panel{break-inside:auto}.additional-course{break-inside:avoid}}
