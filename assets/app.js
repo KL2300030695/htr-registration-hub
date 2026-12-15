@@ -29,7 +29,7 @@ function renderCourse(c){
  else body='<div class="section-block"><span>Sections in option form</span>'+chips(c[3])+directConflict+'</div>';
  const credit=Number.isFinite(c[4])?c[4]+" cr":"Confirm credit";
  const name=c[2]==="ANY OE3"?"Open Elective 3 — choose one":c[2];
- const eligibility=c[0]==="C14"&&activeId!=="2300030695"?'<p class="item-eligibility">C14 is 0 credits; confirm whether it is required and which section applies.</p>':c[0]==="C8"&&String(c[3]).includes("No eligible")?'<p class="item-eligibility">No C8 section is listed for this group. Do not select a different group without approval.</p>':"";
+ const eligibility=c[0]==="C8"&&String(c[3]).includes("No eligible")?'<p class="item-eligibility">No C8 section is listed for this group. Do not select a different group without approval.</p>':"";
  return '<article class="course-card"><div class="course-top"><span class="bucket">'+escapeHTML(c[0])+'</span><div class="course-info"><h4>'+escapeHTML(name)+'</h4><small>'+escapeHTML(c[1]||"Elective course options")+'</small></div><span class="course-credit">'+escapeHTML(credit)+'</span></div>'+body+eligibility+'</article>'
 }
 function notesOf(r){
