@@ -1,54 +1,27 @@
-# HTR Hub — Y23 Registration Planner
+# HTR Registration Hub — Y23
+Independent student-built HTR registration planner for KL University, CSE-1, even semester 2026–27. It is not official ERP and does not register courses.
 
-A responsive, independent student-built website for understanding HTR course requirements and preparing a personal registration plan.
+## Release: 24 December 2026 (v69 public-source sync)
+Live production: https://htr-registration-hub.vercel.app/
 
-**This is not an official KL University registration website.** It cannot register courses, reserve seats, or verify live section availability.
+| Category | Students | In SRC | Not in SRC |
+| --- | ---: | ---: | ---: |
+| Regular | 124 | 85 | 39 |
+| ICP | 59 | 27 | 32 |
+| PS-2 | 13 | 8 | 5 |
+| Total | 196 | 120 | 76 |
 
-## Features
+Regular pending: Cluster 1 — 10; Cluster 2 — 29. SRC snapshot: 24 December 2026, 09:16 IST. Presence in SRC means at least one registered course, not proof of degree completion.
 
-- Polished mobile / desktop landing page and student dashboard.
-- Search by 10-digit registration number **within an authorized file imported locally**.
-- Department, cluster/group, listed credits, course buckets, course codes, project skill/practical sections and project batch.
-- Distinguishes project allocations from possible course section choices.
-- Shows source discrepancies and unconfirmed requirements.
-- Temporary interactive checklist, print to PDF, and copy plan.
-- Functional fictional demo without any private data.
-- Zero package installs, zero third-party JavaScript, no tracking.
+## Recent changes
+- Cluster 1 includes ICP and PS-2; regular allocations follow the official group list.
+- ICP/PS company and project policy, annual CTC proof and NR/DT remarks, and separate SRC status.
+- AI&DS mandatory 23CS3202 (4 credits) and 23UC4040M (2 credits); Decision Accounting OECM0003M for ICP/PS only.
+- Open Elective 3 completion/history, section options, registered courses and deviation review, copy/print plans.
+- Registration review and local SRC/option-form/course-history imports.
+- Public source shows aggregate follow-up counts; individual reports are kept with the coordinator.
 
-## Preview
+## Run
+Serve the directory with a static server, e.g. `python -m http.server 8000`. Open the home page or registration.html. For a lookup, import the authorized current HTR JSON locally in the browser. The expected format is a mapping of 196 registration IDs to student plan objects (including courses and verify arrays). An optional wrapper `{ "records": { ... }, "deviations": { ... } }` includes the separate deviation report indexed by registration ID. Only import authorized files. All imports stay in the current browser tab. Do not upload them to GitHub Pages or a public host.
 
-Visit https://KL2300030695.github.io/htr-registration-hub/ after enabling GitHub Pages in **Settings → Pages → Deploy from a branch → main / root**.
-
-You can also open index.html locally. Click **Explore the demo**.
-
-## Using authorized private records
-
-A coordinator can use **Import JSON** to load the private HTR data export into a browser tab. Then enter a matching registration number. Imported data is **not uploaded or persisted**, and vanishes when the tab is reloaded.
-
-Private data format: JSON object mapping 10-digit registration IDs to an object with keys:
-
-- dept, cluster, group, skill, practical, batch, notes;
-- courses: arrays in the order [bucket, courseCode, courseName, sectionOptions, credits, basis];
-- verify: arrays of [requirement, reason].
-
-The previously generated HTR portal data.json uses this format.
-
-**Never commit or host a student roster on a public GitHub Pages site.** The demo is safe to share, but to make personalized lookups accessible individually to all students from any device, a backend with verified student identity and per-record authorization is necessary. See SECURITY.md.
-
-## Data interpretation
-
-- A section option is not a confirmed registration or seat allocation.
-- The project skill/practical sections are transcribed from source records, and still require official confirmation.
-- If the source does not list credit values for one or more courses, the dashboard shows a **+** sign after the known-credit total.
-- Conflicting, removed or ambiguous course requirements remain flagged for manual verification.
-
-## Files
-
-- index.html — semantic page structure.
-- assets/styles.css — responsive visual design and print styles.
-- assets/app.js — local-only JSON import, lookup, dashboard, validation and export.
-- SECURITY.md — privacy and rollout checklist.
-
-## Contributions
-
-Fixes and UI improvements are welcome. Please use **fictional student data in screenshots, issues and pull requests**. Do not share student names or registration records in public issues.
+This public code mirror does not include the latest student roster, individual follow-up lists, deviations or Excel workbook. Production deployment remains independent. Use verified identity and authorization before hosting private records. See SECURITY.md.

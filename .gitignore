@@ -9,3 +9,9 @@ private/
 .env.*
 node_modules/
 .DS_Store
+
+# Student registration records and reports
+registration.json
+registration-private.json
+deviations.json
+outputs/
