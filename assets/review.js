@@ -95,7 +95,7 @@ function render(){
   const options=(plan.oe3?"Open Elective 3 · "+plan.oe3.name+" · "+plan.oe3.code+" · "+plan.oe3.status+"\n":"")+plan.courses.filter(c=>!(plan.projectPolicy&&c[0]==="C0")).map(c=>[c[1],c[2],c[3]].filter(Boolean).join(' · ')).join('\n');
   const r=src?.get(id)||[],h=historyRows.get(id)||[],f=responses.get(id)||[];
   const flag=(k,i)=>{const a=unique([k==='icp'&&icpRoster.has(id)?'Yes':'',...r.map(x=>x[k]),...f.map(x=>x[i])].map(key).filter(x=>x&&x!=='unknown').map(x=>['y','yes','1','true',k].includes(x)?'Yes':['n','no','0','false'].includes(x)?'No':'Check'));return a.length>1?'Conflict':a[0]||'Unknown'};
-  const displayId=privateData||src||f.length||h.length||q===id?id:'••••••'+id.slice(-4);
+  const displayId=privateData||f.length||h.length||q===id?id:'••••••'+id.slice(-4);
   const row=[displayId,group,plans[id]?.proofPending==='ICP'?'Pending CTC proof':flag('icp',1),!src?'Unverified':r.length?'Registered':'Not in SRC',options,
    unique(r.map(x=>[[x.code,x.title].filter(Boolean).join(' · ')||'Course unavailable',x.section?'Section '+x.section:'Section unavailable'].join(' — '))).join('\n'),
    plans[id]?.proofPending==='Practice School'?'Pending CTC proof':plan.category==='PS-2'?'Yes':flag('psm',2),unique(f.map(x=>x.slice(3).filter(Boolean).join(' · '))).join('\n'),
@@ -206,6 +206,6 @@ $('private-roster').onchange=async e=>{
  plans={};roster=new Set();icpRoster=new Set();src=null;historyRows=new Map();responses=new Map();$('src').disabled=$('cgpa').disabled=$('forms').disabled=true;
  try{const f=e.target.files?.[0];if(!f)fail('Import current HTR roster.');if(f.size>25000000)fail('Use a JSON file under 25 MB.');const parsed=JSON.parse(await f.text()),data=parsed.records||parsed;
  if(!data||Object.keys(data).length!==196||Object.entries(data).some(([id,r])=>!/^\\d{10}$/.test(id)||!r||!Array.isArray(r.courses)||!Array.isArray(r.verify)))fail('Check HTR roster.');
- plans=data;icpRoster=new Set(Object.keys(data).filter(id=>data[id].icp||data[id].icpListed));roster=new Set(Object.keys(data));proofWarning();$('src').disabled=$('cgpa').disabled=$('forms').disabled=false;render();
+ plans=data;if(Object.values(data).some(r=>Array.isArray(r.srcRegistered)))src=new Map(Object.entries(data).filter(([,r])=>r.srcRegistered?.length).map(([id,r])=>[id,r.srcRegistered.map(c=>({code:c.code,title:c.name,section:c.components.map(x=>x.join(' ')).join(' / ')}))]));icpRoster=new Set(Object.keys(data).filter(id=>data[id].icp||data[id].icpListed));roster=new Set(Object.keys(data));proofWarning();$('src').disabled=$('cgpa').disabled=$('forms').disabled=false;render();
  }catch(err){render();$('counts').textContent=err.message||'Roster unavailable.';}
 };

@@ -1,19 +1,22 @@
 # HTR Registration Hub — Y23
-Independent student-built HTR registration planner for KL University, CSE-1, even semester 2026–27. It is not official ERP and does not register courses.
+Independent student-built HTR registration planner for KL University, IRD (Integrated Research and Development), even semester 2026–27. It is not official ERP and does not register courses.
 
-## Release: 24 December 2026 (v69 public-source sync)
+## Release: 25 December 2026 (v74 public-source sync)
 Live production: https://htr-registration-hub.vercel.app/
 
 | Category | Students | In SRC | Not in SRC |
 | --- | ---: | ---: | ---: |
-| Regular | 124 | 85 | 39 |
-| ICP | 59 | 27 | 32 |
+| Regular | 124 | 89 | 35 |
+| ICP | 59 | 34 | 25 |
 | PS-2 | 13 | 8 | 5 |
-| Total | 196 | 120 | 76 |
+| Total | 196 | 131 | 65 |
 
-Regular pending: Cluster 1 — 10; Cluster 2 — 29. SRC snapshot: 24 December 2026, 09:16 IST. Presence in SRC means at least one registered course, not proof of degree completion.
+Regular pending: Cluster 1 — 9; Cluster 2 — 26. SRC snapshot: 25 December 2026, 19:43 IST. Presence in SRC means at least one registered course, not proof of degree completion.
 
 ## Recent changes
+- Redesigned homepage with campus illustration, registration metrics, responsive notices and search layout.
+- IRD department label, updated registration and deviation totals (38 items across 35 students), and developer GitHub profile link.
+- Registration review uses SRC course data from an authorized imported roster.
 - Cluster 1 includes ICP and PS-2; regular allocations follow the official group list.
 - ICP/PS company and project policy, annual CTC proof and NR/DT remarks, and separate SRC status.
 - AI&DS mandatory 23CS3202 (4 credits) and 23UC4040M (2 credits); Decision Accounting OECM0003M for ICP/PS only.
